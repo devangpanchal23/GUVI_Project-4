@@ -1,29 +1,33 @@
-require('dotenv').config();
-const express = require('express')
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const connection = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
+const productRoutes = require("./routes/productRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+
 const app = express();
 const PORT = process.env.PORT || 8000;
-const connection = require('./config/db')
-const authRoutes = require('./routes/authRoutes')
-const productRoutes = require('./routes/productRoutes')
-const cors = require('cors');
+
 app.use(cors());
-
-connection();   //calling connection function for checking db was connected or not
-
-//Home Route
-app.get("/", (req, res) => {
-    res.send("Welcome to backend E_Commerce Application");
-})
-
 app.use(express.json());
 
-app.use(authRoutes); //Register a middleware
-app.use(productRoutes);
+connection();
 
-//Start the server
-//PORT
-//Listen
+app.get("/", (req, res) => {
+    res.send("Welcome to backend E_Commerce Application");
+});
+
+app.use(authRoutes);
+app.use(productRoutes);
+app.use(cartRoutes);
+app.use(orderRoutes);
+
+app.use((req, res) => {
+    res.status(404).json({ message: "Route not found" });
+});
 
 app.listen(PORT, () => {
     console.log("Server was started. port listening on ", PORT);
-})
+});

@@ -1,178 +1,183 @@
 const mongoose = require("mongoose");
-const Product = require('./../models/productModel');
+const Product = require("../models/productModel");
 
-const getDummyProducts = (req, res) => {
-    const products = [
-        {
-            id: 1,
-            "name": "Wireless Headphones",
-            "price": 2999,
-            "category": "Elctronics"
-        },
-        {
-            id: 2,
-            "name": "Running Shoes",
-            "price": 1999,
-            "category": "Footwear"
-        }
-    ]
-    res.status(200).send({
-        message: "products featch successfully",
-        loggedInUser: req.user,
-        products
-    })
+function isValidPrice(price) {
+    return price !== undefined && price !== null && price !== "" && !isNaN(price) && Number(price) > 0;
 }
 
-//CRUD
-//Create 
+// Create
 const addProducts = async (req, res) => {
     try {
-        //req.body
         const { name, description, price } = req.body;
 
-        if (!name || !description || price === undefined || price === null) {
+        if (!name?.trim() || !description?.trim() || !isValidPrice(price)) {
             return res.status(400).send({
-                message: "name, description, and price are required."
+                message: "name, description, and a price greater than 0 are required.",
             });
         }
 
         const product = new Product({
-            name,
-            description,
-            price
+            name: name.trim(),
+            description: description.trim(),
+            price: Number(price),
         });
-        //save() - await
         await product.save();
+
         res.status(201).send({
             message: "Product added successfully.",
             loggedInUser: req.user.id,
-            product
+            product,
         });
-    } catch (e) {
+    } catch (error) {
         res.status(500).send({
-            message: e.message
+            message: error.message,
         });
     }
 };
 
-//Read
+// Read all products
 const getProducts = async (req, res) => {
-    //find() >> Model await
     try {
-        const products = await Product.find()
-        res.status(201).send({
-            message: "All product fetch successfully",
+        const products = await Product.find().sort({ _id: -1 });
+        res.status(200).send({
+            message: "All products fetched successfully",
             loggedInUser: req.user.id,
-            products
-        })
-    } catch (e) {
+            products,
+        });
+    } catch (error) {
         res.status(500).send({
-            message: e.message
-        })
+            message: error.message,
+        });
     }
-}
+};
 
-//products by id >> req.params.id
+// Read one product
 const getProductsById = async (req, res) => {
     try {
         const { id } = req.params;
 
-        // Check for valid MongoDB ObjectId format
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).send({
-                message: "Invalid product ID format"
+                message: "Invalid product ID format",
             });
         }
 
         const product = await Product.findById(id);
-
         if (!product) {
             return res.status(404).send({
-                message: "Product not found"
+                message: "Product not found",
             });
         }
 
         res.status(200).send({
-            message: "Product fetch successfully of ID",
+            message: "Product fetched successfully",
             loggedInUser: req.user?.id,
-            product
+            product,
         });
-    } catch (e) {
-        if (e.name === "CastError") {
-            return res.status(400).send({
-                message: "Invalid product ID format"
-            });
-        }
+    } catch (error) {
         res.status(500).send({
-            message: e.message
+            message: error.message,
         });
     }
 };
 
-//Update
+// Update only the fields this store actually uses.
 const updateProducts = async (req, res) => {
-    //dynamic id >> req.params.id + req.body
     try {
         const { id } = req.params;
+        const { name, description, price } = req.body;
 
-        // Check for valid MongoDB ObjectId format
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).send({
-                message: "Invalid product ID format"
+                message: "Invalid product ID format",
             });
         }
 
-        // Verify request body is provided
         if (!req.body || Object.keys(req.body).length === 0) {
             return res.status(400).send({
-                message: "Update data must be provided"
+                message: "Update data must be provided",
             });
         }
 
-        const product = await Product.findByIdAndUpdate(
-            id,
-            req.body,
-            { new: true, runValidators: true }
-        );
+        const updates = {};
+        if (name !== undefined) updates.name = String(name).trim();
+        if (description !== undefined) updates.description = String(description).trim();
+        if (price !== undefined) updates.price = Number(price);
+
+        if (updates.name === "" || updates.description === "") {
+            return res.status(400).send({
+                message: "Name and description cannot be empty.",
+            });
+        }
+
+        if (price !== undefined && !isValidPrice(price)) {
+            return res.status(400).send({
+                message: "Price must be a number greater than 0.",
+            });
+        }
+
+        const product = await Product.findByIdAndUpdate(id, updates, {
+            new: true,
+            runValidators: true,
+        });
 
         if (!product) {
             return res.status(404).send({
-                message: "Product not found"
+                message: "Product not found",
             });
         }
 
         res.status(200).send({
             message: "Product updated successfully",
             loggedInUser: req.user?.id,
-            product
+            product,
         });
-    } catch (e) {
-        if (e.name === "CastError" || e.name === "ValidationError") {
+    } catch (error) {
+        if (error.name === "ValidationError") {
             return res.status(400).send({
-                message: e.message
+                message: error.message,
             });
         }
         res.status(500).send({
-            message: e.message
+            message: error.message,
         });
     }
 };
 
-//Delete
+// Delete
 const deleteProducts = async (req, res) => {
     try {
-        const product = await Product.findByIdAndDelete(req.params.id)
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).send({
+                message: "Invalid product ID format",
+            });
+        }
+
+        const product = await Product.findByIdAndDelete(id);
+        if (!product) {
+            return res.status(404).send({
+                message: "Product not found",
+            });
+        }
+
         res.status(200).send({
             message: "Product deleted successfully",
             loggedInUser: req.user?.id,
-            product
-        })
-    } catch (e) {
+            product,
+        });
+    } catch (error) {
         res.status(500).send({
-            message: e.message
-        })
+            message: error.message,
+        });
     }
-}
+};
 
-
-module.exports = { getDummyProducts, getProducts, addProducts, getProductsById, updateProducts, deleteProducts }
+module.exports = {
+    getProducts,
+    addProducts,
+    getProductsById,
+    updateProducts,
+    deleteProducts,
+};

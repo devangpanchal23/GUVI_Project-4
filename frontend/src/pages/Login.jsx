@@ -32,11 +32,6 @@ function Login() {
             return;
         }
 
-        // Log login details to console (password intentionally omitted for security)
-        console.log("Login details submitted:", {
-            email: formData.email.trim()
-        });
-
         if (loading) return;
 
         setLoading(true);
@@ -44,11 +39,6 @@ function Login() {
             const response = await api.post("/login", {
                 email: formData.email.trim(),
                 password: formData.password
-            });
-
-            console.log("Login API response:", {
-                message: response.data.message,
-                user: response.data.user
             });
 
             if (response.data.token) {
@@ -59,11 +49,10 @@ function Login() {
             setFormData({ email: "", password: "" });
 
             setTimeout(() => {
-                navigate("/");
+                navigate("/products");
             }, 1000);
         } catch (err) {
             const message = err.response?.data?.message || err.message || "Login failed. Please try again.";
-            console.error("Login error:", message);
             setError(message);
         } finally {
             setLoading(false);
@@ -144,18 +133,6 @@ function Login() {
                                 {showPassword ? "Hide" : "Show"}
                             </button>
                         </div>
-                    </div>
-
-                    {/* Remember & Forgot Password */}
-                    <div className="flex items-center justify-between text-sm">
-                        <label className="flex items-center gap-2 text-gray-600">
-                            <input type="checkbox" className="accent-indigo-600" disabled={loading} />
-                            Remember me
-                        </label>
-
-                        <a href="#" className="text-indigo-600 hover:underline">
-                            Forgot password?
-                        </a>
                     </div>
 
                     {/* Submit */}

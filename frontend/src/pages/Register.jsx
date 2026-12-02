@@ -49,12 +49,6 @@ function Register() {
             return;
         }
 
-        // Log registration details to console (passwords intentionally omitted for security)
-        console.log("Registering user details:", {
-            username: formData.username.trim(),
-            email: formData.email.trim()
-        });
-
         if (loading) return;
 
         setLoading(true);
@@ -63,11 +57,6 @@ function Register() {
                 username: formData.username.trim(),
                 email: formData.email.trim(),
                 password: formData.password
-            });
-
-            console.log("Registration API response:", {
-                message: response.data.message,
-                user: response.data.user
             });
 
             setSuccess(response.data.message || "User registered successfully!");
@@ -122,14 +111,14 @@ function Register() {
                 {/* Register Form */}
                 <form onSubmit={handleSubmit} className="space-y-5">
 
-                    {/* Full Name */}
+                    {/* Username */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Full Name
+                            Username
                         </label>
                         <input
                             type="text"
-                            placeholder="Enter your full name"
+                            placeholder="Choose a username"
                             required
                             className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
                             name="username"

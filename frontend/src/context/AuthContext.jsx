@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from "react";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+    // Read the saved session once so a refresh does not log the user out.
     const [token, setToken] = useState(() => localStorage.getItem("token") || null);
     const [user, setUser] = useState(() => {
         try {

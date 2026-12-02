@@ -1,39 +1,69 @@
-
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+
+function formatPrice(amount) {
+    return `₹${Number(amount).toLocaleString("en-IN")}`;
+}
 
 function ProductCard({ product, onDelete }) {
+    const { addToCart } = useCart();
+    const [adding, setAdding] = useState(false);
+    const [notice, setNotice] = useState("");
+    const [noticeType, setNoticeType] = useState("success");
+
+    const handleAddToCart = async () => {
+        setAdding(true);
+        setNotice("");
+        try {
+            await addToCart(product._id, 1);
+            setNoticeType("success");
+            setNotice("Added to cart");
+        } catch (error) {
+            setNoticeType("error");
+            setNotice(error.response?.data?.message || "Could not add this product.");
+        } finally {
+            setAdding(false);
+        }
+    };
+
     return (
-        <div className="bg-white rounded-lg shadow-md p-5 border hover:shadow-lg transition-shadow duration-200">
+        <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <div className="mb-4 h-2 w-16 rounded-full bg-indigo-500"></div>
+            <h2 className="text-lg font-semibold text-slate-900">{product.name}</h2>
+            <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{product.description}</p>
+            <p className="mt-4 text-xl font-bold text-indigo-600">{formatPrice(product.price)}</p>
 
-            <h2 className="text-xl font-semibold mb-2">
-                {product.name}
-            </h2>
+            {notice && (
+                <p className={`mt-3 text-sm ${noticeType === "error" ? "text-red-600" : "text-emerald-600"}`}>
+                    {notice}
+                </p>
+            )}
 
-            <p className="text-gray-600 mb-4">
-                {product.description}
-            </p>
-
-            <p className="text-lg font-bold text-blue-600 mb-4">
-                ₹{product.price}
-            </p>
-
-            <div className="flex gap-3">
+            <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    disabled={adding}
+                    className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                >
+                    {adding ? "Adding..." : "Add to Cart"}
+                </button>
                 <Link
                     to={`/edit-product/${product._id}`}
-                    className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 transition-colors duration-200"
+                    className="rounded-lg bg-amber-500 px-3 py-2 text-sm font-medium text-white hover:bg-amber-600"
                 >
                     Edit
                 </Link>
-
                 <button
+                    type="button"
                     onClick={() => onDelete(product._id)}
-                    className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition-colors duration-200"
+                    className="rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white hover:bg-red-600"
                 >
                     Delete
                 </button>
             </div>
-
-        </div>
+        </article>
     );
 }
 
