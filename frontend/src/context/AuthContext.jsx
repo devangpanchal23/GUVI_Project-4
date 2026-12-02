@@ -1,15 +1,24 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState } from "react";
+import { appMode } from "../services/api";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
     // Read the saved session once so a refresh does not log the user out.
-    const [token, setToken] = useState(() => localStorage.getItem("token") || null);
+    const [token, setToken] = useState(() => {
+        try {
+            const key = appMode === "demo" ? "guvi-project-04:demo:session:v1" : "token";
+            const saved = localStorage.getItem(key);
+            return appMode === "demo" ? JSON.parse(saved || "null")?.token || null : saved || null;
+        } catch { return null; }
+    });
     const [user, setUser] = useState(() => {
         try {
-            const savedUser = localStorage.getItem("user");
-            return savedUser ? JSON.parse(savedUser) : null;
+            const savedUser = appMode === "demo"
+                ? JSON.parse(localStorage.getItem("guvi-project-04:demo:session:v1") || "null")?.user
+                : JSON.parse(localStorage.getItem("user") || "null");
+            return savedUser || null;
         } catch {
             return null;
         }
@@ -17,9 +26,9 @@ export function AuthProvider({ children }) {
 
     const login = (authToken, authUser) => {
         if (!authToken) return;
-        localStorage.setItem("token", authToken);
+        if (appMode === "fullstack") localStorage.setItem("token", authToken);
         if (authUser) {
-            localStorage.setItem("user", JSON.stringify(authUser));
+            if (appMode === "fullstack") localStorage.setItem("user", JSON.stringify(authUser));
             setUser(authUser);
         } else {
             setUser(null);
@@ -28,8 +37,11 @@ export function AuthProvider({ children }) {
     };
 
     const logout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        if (appMode === "demo") localStorage.removeItem("guvi-project-04:demo:session:v1");
+        else {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+        }
         setToken(null);
         setUser(null);
     };

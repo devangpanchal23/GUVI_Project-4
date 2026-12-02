@@ -28,7 +28,8 @@ function Orders() {
     useEffect(() => {
         let isMounted = true;
 
-        loadOrders()
+        Promise.resolve()
+            .then(loadOrders)
             .catch((err) => {
                 if (isMounted) {
                     setError(err.response?.data?.message || "Could not load orders.");

@@ -39,7 +39,8 @@ export function CartProvider({ children }) {
     };
 
     useEffect(() => {
-        loadCart();
+        // Defer state updates until after the effect callback has returned.
+        void Promise.resolve().then(loadCart);
         // Reload whenever the logged-in user changes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [token]);

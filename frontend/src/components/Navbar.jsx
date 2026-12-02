@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { appMode } from "../services/api";
 
 function Navbar() {
     const { isAuthenticated, user, logout } = useAuth();
@@ -57,6 +58,13 @@ function Navbar() {
                 <Link to="/" className="text-2xl font-bold text-indigo-600" onClick={closeMenu}>
                     E-Commerce
                 </Link>
+
+                {appMode === "demo" && (
+                    <span className="ml-auto mr-3 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 md:ml-3 md:mr-0">
+                        <span className="sm:hidden">Demo</span>
+                        <span className="hidden sm:inline">Demo mode · browser storage</span>
+                    </span>
+                )}
 
                 <button
                     type="button"

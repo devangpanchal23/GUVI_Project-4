@@ -7,3 +7,4 @@ frontend/dist-ssr/
 .DS_Store
 *.log
 npm-debug.log*
+PROJECT_AUDIT.md

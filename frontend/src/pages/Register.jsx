@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import api from "../services/api";
+import api, { appMode } from "../services/api";
 
 function Register() {
     const navigate = useNavigate();
@@ -87,6 +87,7 @@ function Register() {
                 <div className="text-center mb-8">
                     <h1 className="text-3xl font-bold text-indigo-600">E-Commerce</h1>
                     <p className="text-gray-500 mt-2">Create your account and start shopping</p>
+                    {appMode === "demo" && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-left text-xs text-amber-800">Demo mode only: do not use real credentials. Your password is not saved; a salted verifier is kept in this browser for demo login.</p>}
                 </div>
 
                 {/* Feedback Alerts */}

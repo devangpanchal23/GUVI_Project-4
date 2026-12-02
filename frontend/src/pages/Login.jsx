@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import { appMode } from "../services/api";
 
 function Login() {
     const navigate = useNavigate();
@@ -67,6 +68,7 @@ function Login() {
                 <div className="text-center mb-8">
                     <h1 className="text-3xl font-bold text-indigo-600">E-Commerce</h1>
                     <p className="text-gray-500 mt-2">Welcome back! Login to your account</p>
+                    {appMode === "demo" && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-left text-xs text-amber-800">Demo mode stores an account verifier in this browser. Use a made-up password; never enter a real password.</p>}
                 </div>
 
                 {/* Feedback Alerts */}
