@@ -13,17 +13,20 @@ const orderRoutes = require("./routes/orderRoutes");
 const app = express();
 const PORT = process.env.PORT || 8000;
 
-// Allow local and deployed frontend applications.
+// Allow local and production frontend URLs.
 const allowedOrigins = [
     "http://localhost:5173",
     "http://localhost:3000",
+    "https://guvi-project-4-frontend.vercel.app",
     process.env.FRONTEND_URL
 ].filter(Boolean);
 
+// Configure CORS before registering API routes.
 app.use(cors({
     origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
+    allowedHeaders: ["Content-Type", "Authorization"],
+    optionsSuccessStatus: 204
 }));
 
 app.use(express.json());
@@ -39,25 +42,24 @@ app.get("/", (req, res) => {
     });
 });
 
-// Application API routes.
+// Register API routes.
 app.use(authRoutes);
 app.use(productRoutes);
 app.use(cartRoutes);
 app.use(orderRoutes);
 
-// Handle invalid API routes.
+// Handle invalid routes.
 app.use((req, res) => {
     res.status(404).json({
         message: "Route not found"
     });
 });
 
-// Start the server during local development.
+// Start local development server.
 if (!process.env.VERCEL) {
     app.listen(PORT, () => {
         console.log(`Server running on port ${PORT}`);
     });
 }
 
-// Export Express application for Vercel.
 module.exports = app;
